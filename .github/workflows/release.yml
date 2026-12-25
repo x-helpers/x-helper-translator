@@ -1,0 +1,93 @@
+name: Test and release
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Releases run one after another, so two pushes can't claim the same version.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Work out the version and the list of changes
+        id: info
+        run: node scripts/release-info.mjs
+
+      - name: Build the Chrome and Firefox files
+        if: steps.info.outputs.is_new == 'true'
+        env:
+          EXTENSION_VERSION: ${{ steps.info.outputs.version }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        run: |
+          npm run build
+          for browser in chrome firefox; do
+            (cd "dist/$browser" && zip -qr "$GITHUB_WORKSPACE/x-translator-$browser.zip" .)
+          done
+
+      - name: Publish the release
+        if: steps.info.outputs.is_new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.info.outputs.version }}
+        run: >
+          gh release create "$TAG" x-translator-chrome.zip x-translator-firefox.zip
+          --target "$GITHUB_SHA" --title "x-translator $TAG"
+          --notes-file release-notes.md --latest
+
+      - name: Build the download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" > releases.json
+          node scripts/build-site.mjs releases.json _site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

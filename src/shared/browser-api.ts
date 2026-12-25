@@ -6,7 +6,7 @@ interface BrowserLike {
   storage?: typeof chrome.storage;
   runtime?: typeof chrome.runtime;
   tabs?: typeof chrome.tabs;
-  commands?: typeof chrome.commands;
+  identity?: typeof chrome.identity;
 }
 
 function getApi(): BrowserLike {
@@ -97,6 +97,21 @@ export async function storageSet(
   }
 }
 
+/** Storage that stays in this browser and is never synced. */
+export async function localStorageGet(
+  key: string
+): Promise<Record<string, unknown>> {
+  const local = getApi().storage?.local;
+  return local ? getFromArea(local, key) : {};
+}
+
+export async function localStorageSet(
+  items: Record<string, unknown>
+): Promise<void> {
+  const local = getApi().storage?.local;
+  if (local) await setInArea(local, items);
+}
+
 export function addStorageChangedListener(
   listener: (
     changes: Record<string, chrome.storage.StorageChange>,
@@ -185,30 +200,37 @@ export async function getActiveTabHostname(): Promise<string | null> {
   }
 }
 
-export async function tabsSendMessage<T = unknown>(
-  tabId: number,
-  message: unknown
-): Promise<T> {
-  const tabs = getApi().tabs;
-  if (!tabs?.sendMessage) {
-    throw new Error("Extension tabs API is unavailable.");
+/** Opens the options page, optionally on one tab such as "donate". */
+export async function openOptionsPage(section?: string): Promise<void> {
+  const { runtime, tabs } = getApi();
+  if (!runtime) return;
+  if (section && tabs?.create) {
+    const url = runtime.getURL(`options/options.html#${section}`);
+    await promisifyCallback<unknown>((cb) => tabs.create({ url }, cb));
+    return;
   }
-  return promisifyCallback<T>((cb) => tabs.sendMessage(tabId, message, cb));
-}
-
-export async function openOptionsPage(): Promise<void> {
-  const runtime = getApi().runtime;
-  if (!runtime?.openOptionsPage) return;
   await promisifyCallback<void>((cb) =>
     runtime.openOptionsPage(() => cb(undefined))
   );
 }
 
-export function addCommandListener(
-  listener: (command: string) => void
-): () => void {
-  const onCommand = getApi().commands?.onCommand;
-  if (!onCommand) return () => {};
-  onCommand.addListener(listener);
-  return () => onCommand.removeListener(listener);
+export function getExtensionVersion(): string {
+  return getApi().runtime?.getManifest?.().version ?? "";
+}
+
+export function getAuthRedirectUrl(): string {
+  return getApi().identity?.getRedirectURL?.() ?? "";
+}
+
+/** Opens a sign-in window and resolves with the final redirect URL. */
+export async function launchWebAuthFlow(url: string): Promise<string> {
+  const identity = getApi().identity;
+  if (!identity?.launchWebAuthFlow) {
+    throw new Error("Sign-in is not available in this browser.");
+  }
+  const result = await promisifyCallback<string | undefined>((cb) =>
+    identity.launchWebAuthFlow({ url, interactive: true }, cb)
+  );
+  if (!result) throw new Error("Google sign-in was cancelled.");
+  return result;
 }

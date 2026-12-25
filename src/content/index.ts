@@ -1,12 +1,10 @@
 import {
-  addRuntimeMessageListener,
   addStorageChangedListener,
   runtimeSendMessage,
 } from "../shared/browser-api";
-import {
-  isTriggerTranslateCommandMessage,
-  type TranslateRequestMessage,
-  type TranslateResponse,
+import type {
+  TranslateRequestMessage,
+  TranslateResponse,
 } from "../shared/messages";
 import {
   DEFAULT_SETTINGS,
@@ -16,6 +14,7 @@ import {
   normalizeSettings,
   type ExtensionSettings,
 } from "../shared/settings";
+import { matchesShortcut } from "../shared/shortcut";
 import {
   findEditableRoot,
   getEditableText,
@@ -158,26 +157,26 @@ function handleFocusOut(): void {
 }
 
 function handleKeyDown(e: KeyboardEvent): void {
-  if (!settings.enableShortcut) return;
-  if (
-    e.altKey &&
-    !e.ctrlKey &&
-    !e.metaKey &&
-    !e.shiftKey &&
-    e.key.toLowerCase() === "t"
-  ) {
-    const root = findEditableRoot(document.activeElement) ?? activeEl;
-    if (root && hasNonEmptyText(root) && isExtensionActiveOnPage()) {
-      e.preventDefault();
-      activeEl = root;
-      void translateActiveField();
-    }
+  // Page scripts must not be able to trigger a translation themselves.
+  if (!e.isTrusted || e.repeat) return;
+  if (!settings.enableShortcut || !matchesShortcut(e, settings.shortcut)) return;
+  const root = findEditableRoot(document.activeElement) ?? activeEl;
+  if (root && hasNonEmptyText(root) && isExtensionActiveOnPage()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    activeEl = root;
+    void translateActiveField();
   }
+}
+
+function applySettings(next: ExtensionSettings): void {
+  settings = next;
+  ui.configure(next, next.enableShortcut ? next.shortcut : null);
 }
 
 function init(): void {
   void loadSettings().then((loaded) => {
-    settings = loaded;
+    applySettings(loaded);
     const current = findEditableRoot(document.activeElement);
     if (current) {
       activeEl = current;
@@ -188,9 +187,7 @@ function init(): void {
   addStorageChangedListener((changes) => {
     const change = changes[SETTINGS_STORAGE_KEY];
     if (!change) return;
-    settings = normalizeSettings(
-      change.newValue as Partial<ExtensionSettings> | undefined
-    );
+    applySettings(normalizeSettings(change.newValue));
     if (!isExtensionActiveOnPage()) {
       ui.hide();
     } else if (activeEl) {
@@ -198,19 +195,11 @@ function init(): void {
     }
   });
 
-  addRuntimeMessageListener((message) => {
-    if (isTriggerTranslateCommandMessage(message)) {
-      void translateActiveField();
-      return { ok: true };
-    }
-    return undefined;
-  });
-
   document.addEventListener("focusin", handleFocusIn, true);
   document.addEventListener("input", handleInput, true);
   document.addEventListener("keyup", handleInput, true);
   document.addEventListener("focusout", handleFocusOut, true);
-  document.addEventListener("keydown", handleKeyDown, true);
+  window.addEventListener("keydown", handleKeyDown, true);
 }
 
 init();

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>x-live-translator</title>
+    <title>x-translator</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
@@ -11,7 +11,7 @@
       <header class="header">
         <div class="brand">
           <img src="../icons/icon-32.png" alt="" class="logo" width="22" height="22" />
-          <span class="title">x-live-translator</span>
+          <span class="title">x-translator</span>
         </div>
         <label class="switch" title="Enable or disable globally">
           <input type="checkbox" id="enabledToggle" />
@@ -44,45 +44,20 @@
 
         <label class="field">
           <span class="field-label">Provider</span>
-          <select id="provider">
-            <option value="google">Google Translate (Free)</option>
-            <option value="openai">OpenAI-Compatible API</option>
-            <option value="libretranslate">LibreTranslate</option>
-          </select>
+          <select id="provider"></select>
         </label>
-
-        <div id="openaiFields" class="provider-box" hidden>
-          <label class="field">
-            <span class="field-label">Base URL</span>
-            <input type="url" id="openaiBaseUrl" placeholder="https://api.openai.com/v1" />
-          </label>
-          <label class="field">
-            <span class="field-label">API Key</span>
-            <input type="password" id="openaiApiKey" placeholder="sk-..." autocomplete="off" />
-          </label>
-          <label class="field">
-            <span class="field-label">Model</span>
-            <input type="text" id="openaiModel" placeholder="gpt-4o-mini" />
-          </label>
-        </div>
-
-        <div id="libreFields" class="provider-box" hidden>
-          <label class="field">
-            <span class="field-label">Endpoint URL</span>
-            <input type="url" id="libreTranslateUrl" placeholder="https://libretranslate.com/translate" />
-          </label>
-          <label class="field">
-            <span class="field-label">API Key (optional)</span>
-            <input type="password" id="libreTranslateApiKey" placeholder="Optional" autocomplete="off" />
-          </label>
-        </div>
+        <p class="notice" id="keyNotice" hidden>
+          <span id="keyNoticeText"></span>
+          <button type="button" class="link-btn" data-section="provider">Add key</button>
+        </p>
       </section>
 
       <footer class="footer">
-        <span class="hint">Shortcut: <kbd>Alt</kbd>+<kbd>T</kbd></span>
+        <span class="hint" id="shortcutHint"></span>
         <div class="footer-right">
-          <span class="status" id="saveStatus"></span>
-          <button type="button" id="openOptionsBtn" class="link-btn">Options</button>
+          <span class="status" id="saveStatus" role="status"></span>
+          <button type="button" class="link-btn" data-section="donate">Donate</button>
+          <button type="button" class="link-btn" data-section="general">Options</button>
         </div>
       </footer>
     </div>

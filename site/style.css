@@ -1,0 +1,92 @@
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 500 800; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --night: #160f52;
+  --violet: #4a38dd;
+  --amber: #ffa52e;
+  --ink: #1a1540;
+  --soft: #5a5578;
+  --tint: #f1effc;
+  --line: #d9d5ee;
+  --gutter: clamp(16px, 5vw, 72px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.6 "Instrument Sans", system-ui, sans-serif; }
+h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
+h1, h2, h3, .brand, dt { font-family: "Bricolage Grotesque", system-ui, sans-serif; text-wrap: balance; }
+h1 { font-size: clamp(42px, 5.4vw, 72px); font-weight: 800; line-height: 1.01; letter-spacing: -0.035em; }
+h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 750; line-height: 1.08; letter-spacing: -0.025em; }
+h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+a { color: var(--violet); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+code { font: 500 0.88em ui-monospace, "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
+section { padding: 88px var(--gutter); }
+
+.top, .hero { background: var(--night); color: #fff; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px var(--gutter); }
+.brand { display: flex; align-items: center; gap: 11px; color: #fff; font-size: 23px; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; }
+.top nav { display: flex; align-items: center; gap: 22px; font-weight: 500; }
+.top nav a:not(.donate) { color: #fff; text-decoration: none; }
+.top nav a:not(.donate):hover { text-decoration: underline; text-underline-offset: 4px; }
+.donate { padding: 9px 16px; border-radius: 9px; background: #ffdd00; color: var(--ink); font-weight: 600; text-decoration: none; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 64px; padding-top: 56px; padding-bottom: 104px; }
+.lead { max-width: 32em; margin: 22px 0 30px; color: #d8d4f5; font-size: 20px; line-height: 1.5; }
+.downloads { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: baseline; gap: 10px; padding: 16px 22px; border-radius: 12px; background: var(--amber); color: #2b1600; font-size: 17px; font-weight: 700; line-height: 1.2; text-decoration: none; transition: transform 0.15s; }
+.btn:hover { transform: translateY(-2px); }
+.btn small { font-size: 14px; font-weight: 500; }
+.btn.second { background: #fff; color: var(--ink); }
+.version { margin-top: 16px; color: #bdb7e8; font-size: 15px; }
+
+.demo-label { margin-bottom: 14px; font-weight: 600; }
+.bubble { position: relative; display: flex; align-items: center; min-height: 176px; padding: 30px 48px; border-radius: 30px 30px 30px 0; background: linear-gradient(135deg, #6a5cff, #4632db); }
+.bubble p { width: 100%; font-size: clamp(21px, 2.1vw, 27px); font-weight: 600; line-height: 1.5; }
+#demoDot { position: absolute; top: 16px; right: 16px; width: 22px; height: 22px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: #ef4444; box-shadow: 0 2px 8px rgba(10, 5, 50, 0.45); cursor: pointer; }
+.bubble:not([data-dir="ltr"]) #demoDot { right: auto; left: 16px; }
+#demoDot::before { content: ""; position: absolute; inset: -14px; }
+#demoDot:not(:disabled) { animation: call 2.2s ease-out infinite; }
+#demoDot:disabled { cursor: default; opacity: 0.55; }
+#demoDot.busy { animation: busy 0.45s ease-in-out infinite; }
+.again { margin-top: 16px; padding: 4px 0; border: 0; background: none; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@keyframes call { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); } }
+@keyframes busy { 50% { transform: scale(0.75); opacity: 0.5; } }
+
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; margin-top: 38px; }
+.columns ol { margin: 14px 0 16px; padding-left: 22px; }
+.columns li { padding-left: 6px; margin-bottom: 9px; }
+.columns li::marker { color: var(--violet); font-weight: 700; }
+.columns p { max-width: 34em; color: var(--soft); font-size: 16px; }
+
+.features { background: var(--tint); }
+.features dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 38px; }
+.features dt { margin-bottom: 8px; font-size: 21px; font-weight: 700; line-height: 1.25; }
+.features dd { color: var(--soft); }
+kbd { padding: 2px 8px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: #fff; color: var(--ink); font: 600 14px "Instrument Sans", system-ui, sans-serif; }
+
+.changes h2 { margin-bottom: 30px; }
+.release { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 32px; padding: 26px 0; border-top: 1px solid var(--line); }
+.release time { color: var(--soft); font-size: 15px; }
+.release h3 a { color: inherit; text-decoration: none; }
+.release h4 { margin: 14px 0 4px; font-size: 16px; }
+.release h4:first-child { margin-top: 2px; }
+.release ul { max-width: 44em; padding-left: 20px; }
+
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 44px var(--gutter); background: var(--night); color: #d8d4f5; }
+footer p a { color: #fff; }
+
+@media (max-width: 860px) {
+  section { padding-top: 64px; padding-bottom: 64px; }
+  .hero, .columns, .features dl { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .hero { padding-top: 32px; }
+}
+@media (max-width: 560px) {
+  .top nav { gap: 16px; font-size: 16px; }
+  .btn { width: 100%; justify-content: center; }
+  .bubble { padding: 44px 24px 28px; }
+  .release { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #demoDot { animation: none !important; } .btn { transition: none; } }
