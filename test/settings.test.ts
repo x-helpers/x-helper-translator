@@ -140,12 +140,21 @@ describe("backup file", () => {
     expect(next.apiKeys).toEqual({ openai: "sk-1" });
   });
 
+  it("still reads files exported under the old name", () => {
+    const old = serializeSettings(current, true).replace(
+      '"app": "x-helper-translator"',
+      '"app": "x-translator"'
+    );
+    expect(old).toContain('"app": "x-translator"');
+    expect(parseBackup(old, normalizeSettings({}))).toEqual(current);
+  });
+
   it("rejects other files", () => {
     expect(() => parseBackup("{", current)).toThrow(/valid JSON/);
     expect(() => parseBackup("{}", current)).toThrow(/settings file/);
     expect(() => parseBackup("null", current)).toThrow(/settings file/);
     expect(() =>
-      parseBackup('{"app":"x-translator","version":9,"settings":{}}', current)
+      parseBackup('{"app":"x-helper-translator","version":9,"settings":{}}', current)
     ).toThrow(/newer version/);
   });
 });
@@ -180,7 +189,7 @@ function fakeDrive() {
 }
 
 describe("Google Drive", () => {
-  it("saves to .x-helpers/x-translator/settings.json and reuses it", async () => {
+  it("saves to .x-helpers/x-helper-translator/settings.json and reuses it", async () => {
     const { items, fetchFn } = fakeDrive();
     const drive = new DriveStore("token", fetchFn);
     expect(await drive.load()).toBeNull();
@@ -188,7 +197,7 @@ describe("Google Drive", () => {
     await drive.save("two");
     expect(items.map((i) => [i.name, i.parent])).toEqual([
       [".x-helpers", "root"],
-      ["x-translator", "id0"],
+      ["x-helper-translator", "id0"],
       ["settings.json", "id1"],
     ]);
     expect((await drive.load())?.json).toBe("two");

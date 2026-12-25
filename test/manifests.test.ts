@@ -19,7 +19,7 @@ describe("built extension manifests and artifacts", () => {
 
     const manifest = readJson(manifestPath);
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe("x-translator");
+    expect(manifest.name).toBe("x-helper-translator");
     expect(manifest.permissions).toContain("identity");
     expect(manifest.background).toEqual({ service_worker: "background.js" });
     expect(manifest.browser_specific_settings).toBeUndefined();
@@ -53,13 +53,20 @@ describe("built extension manifests and artifacts", () => {
 
     const manifest = readJson(manifestPath);
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe("x-translator");
+    expect(manifest.name).toBe("x-helper-translator");
     expect(manifest.permissions).toContain("identity");
     expect(manifest.background).toEqual({ scripts: ["background.js"] });
     expect(manifest.browser_specific_settings).toEqual({
       gecko: {
-        id: "x-live-translator@chalist.dev",
-        strict_min_version: "109.0",
+        id: "x-helper-translator@chalist.dev",
+        strict_min_version: "140.0",
+        data_collection_permissions: {
+          required: [
+            "websiteContent",
+            "personalCommunications",
+            "authenticationInfo",
+          ],
+        },
       },
     });
 

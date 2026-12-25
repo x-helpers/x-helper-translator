@@ -7,7 +7,7 @@ export const BUILT_IN_CLIENT_ID: string =
 
 /** Only files this extension created are visible to it. */
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
-const FOLDER_PATH = [".x-helpers", "x-translator"];
+const FOLDER_PATH = [".x-helpers", "x-helper-translator"];
 const FILE_NAME = "settings.json";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const API = "https://www.googleapis.com/drive/v3/files";
@@ -98,7 +98,7 @@ export class DriveStore {
   constructor(
     private readonly token: string,
     private readonly fetchFn: typeof fetch = (...args) => fetch(...args)
-  ) {}
+  ) { }
 
   private async request(url: string, init: RequestInit = {}): Promise<Response> {
     const response = await this.fetchFn(url, {

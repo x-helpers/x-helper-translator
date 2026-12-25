@@ -20,7 +20,7 @@ const CHROME_PUBLIC_KEY =
 function createManifest(target) {
   const base = {
     manifest_version: 3,
-    name: "x-translator",
+    name: "x-helper-translator",
     version: process.env.EXTENSION_VERSION || pkg.version,
     description:
       "Translate text inside any web input, textarea, or rich text field with a floating corner icon.",
@@ -31,7 +31,7 @@ function createManifest(target) {
       128: "icons/icon-128.png",
     },
     action: {
-      default_title: "x-translator",
+      default_title: "x-helper-translator",
       default_popup: "popup/popup.html",
       default_icon: {
         16: "icons/icon-16.png",
@@ -59,12 +59,13 @@ function createManifest(target) {
     ],
   };
 
-  if (target === "chrome") {
+  if (target === "chrome" || target === "chrome-store") {
     return {
       ...base,
       // Public half of the extension's identity. It keeps the same extension ID
       // (and so the saved settings) when a new version is unzipped elsewhere.
-      key: CHROME_PUBLIC_KEY,
+      // The Chrome Web Store gives its own ID and refuses this field.
+      ...(target === "chrome" && { key: CHROME_PUBLIC_KEY }),
       background: {
         service_worker: "background.js",
       },
@@ -79,8 +80,19 @@ function createManifest(target) {
       },
       browser_specific_settings: {
         gecko: {
-          id: "x-live-translator@chalist.dev",
-          strict_min_version: "109.0",
+          id: "x-helper-translator@chalist.dev",
+          // The first version with Firefox's built-in data consent
+          strict_min_version: "140.0",
+          // What leaves the browser, only to the translation service the user
+          // picks: the text of the field, which can be an email or a chat
+          // message, and the user's own API key for that service.
+          data_collection_permissions: {
+            required: [
+              "websiteContent",
+              "personalCommunications",
+              "authenticationInfo",
+            ],
+          },
         },
       },
     };
@@ -109,7 +121,7 @@ async function buildTarget(target) {
     outdir: outDir,
     bundle: true,
     format: "iife",
-    target: ["chrome114", "firefox109"],
+    target: ["chrome114", "firefox140"],
     minify: false,
     sourcemap: false,
     define: {

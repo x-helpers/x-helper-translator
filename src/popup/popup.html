@@ -1,66 +1,69 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>x-translator</title>
-    <link rel="stylesheet" href="popup.css" />
-  </head>
-  <body>
-    <div class="container">
-      <header class="header">
-        <div class="brand">
-          <img src="../icons/icon-32.png" alt="" class="logo" width="22" height="22" />
-          <span class="title">x-translator</span>
-        </div>
-        <label class="switch" title="Enable or disable globally">
-          <input type="checkbox" id="enabledToggle" />
-          <span class="slider"></span>
-        </label>
-      </header>
 
-      <section class="site-bar" id="siteBar" hidden>
-        <div class="site-info">
-          <span class="site-label">This site</span>
-          <span class="site-host" id="siteHost"></span>
-        </div>
-        <label class="checkbox-inline">
-          <input type="checkbox" id="disableSiteToggle" />
-          <span>Disable</span>
-        </label>
-      </section>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x-helper-translator</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
 
-      <section class="form">
-        <div class="row-2">
-          <label class="field">
-            <span class="field-label">From</span>
-            <select id="sourceLang"></select>
-          </label>
-          <label class="field">
-            <span class="field-label">To</span>
-            <select id="targetLang"></select>
-          </label>
-        </div>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon-32.png" alt="" class="logo" width="22" height="22" />
+        <span class="title">x-helper-translator</span>
+      </div>
+      <label class="switch" title="Enable or disable globally">
+        <input type="checkbox" id="enabledToggle" />
+        <span class="slider"></span>
+      </label>
+    </header>
 
+    <section class="site-bar" id="siteBar" hidden>
+      <div class="site-info">
+        <span class="site-label">This site</span>
+        <span class="site-host" id="siteHost"></span>
+      </div>
+      <label class="checkbox-inline">
+        <input type="checkbox" id="disableSiteToggle" />
+        <span>Disable</span>
+      </label>
+    </section>
+
+    <section class="form">
+      <div class="row-2">
         <label class="field">
-          <span class="field-label">Provider</span>
-          <select id="provider"></select>
+          <span class="field-label">From</span>
+          <select id="sourceLang"></select>
         </label>
-        <p class="notice" id="keyNotice" hidden>
-          <span id="keyNoticeText"></span>
-          <button type="button" class="link-btn" data-section="provider">Add key</button>
-        </p>
-      </section>
+        <label class="field">
+          <span class="field-label">To</span>
+          <select id="targetLang"></select>
+        </label>
+      </div>
 
-      <footer class="footer">
-        <span class="hint" id="shortcutHint"></span>
-        <div class="footer-right">
-          <span class="status" id="saveStatus" role="status"></span>
-          <button type="button" class="link-btn" data-section="donate">Donate</button>
-          <button type="button" class="link-btn" data-section="general">Options</button>
-        </div>
-      </footer>
-    </div>
-    <script src="popup.js"></script>
-  </body>
+      <label class="field">
+        <span class="field-label">Provider</span>
+        <select id="provider"></select>
+      </label>
+      <p class="notice" id="keyNotice" hidden>
+        <span id="keyNoticeText"></span>
+        <button type="button" class="link-btn" data-section="provider">Add key</button>
+      </p>
+    </section>
+
+    <footer class="footer">
+      <span class="hint" id="shortcutHint"></span>
+      <div class="footer-right">
+        <span class="status" id="saveStatus" role="status"></span>
+        <button type="button" class="link-btn" data-section="donate">Donate</button>
+        <button type="button" class="link-btn" data-section="general">Options</button>
+      </div>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+
 </html>
