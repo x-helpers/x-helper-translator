@@ -26,7 +26,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
-
+      - name: Check the Firefox build with Mozilla's own linter
+        run: npx --yes web-ext@10.10.0 lint --source-dir dist/firefox
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: test
@@ -54,8 +55,9 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
         run: |
           npm run build
-          for browser in chrome firefox; do
-            (cd "dist/$browser" && zip -qr "$GITHUB_WORKSPACE/x-translator-$browser.zip" .)
+          npm run build -- --target=chrome-store
+          for browser in chrome chrome-store firefox; do
+            (cd "dist/$browser" && zip -qr "$GITHUB_WORKSPACE/x-helper-translator-$browser.zip" .)
           done
 
       - name: Publish the release
@@ -64,8 +66,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.info.outputs.version }}
         run: >
-          gh release create "$TAG" x-translator-chrome.zip x-translator-firefox.zip
-          --target "$GITHUB_SHA" --title "x-translator $TAG"
+          gh release create "$TAG" x-helper-translator-chrome.zip x-helper-translator-chrome-store.zip x-helper-translator-firefox.zip
+          --target "$GITHUB_SHA" --title "x-helper-translator $TAG"
           --notes-file release-notes.md --latest
 
       - name: Build the download page

@@ -40,8 +40,8 @@ describe("download page", () => {
     draft: false,
     prerelease: false,
     body: "### New\n- <b>One</b>",
-    assets: ["chrome", "firefox"].map((b) => ({
-      name: `x-translator-${b}.zip`,
+    assets: ["chrome-store", "chrome", "firefox"].map((b) => ({
+      name: `x-helper-translator-${b}.zip`,
       size: 60000,
       browser_download_url: `https://dl/${tag}/${b}.zip`,
     })),

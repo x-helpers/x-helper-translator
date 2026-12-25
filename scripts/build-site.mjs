@@ -58,7 +58,9 @@ export function renderSite(template, releases) {
   if (!latest) throw new Error("There is no published release to show.");
 
   const asset = (browser) => {
-    const found = latest.assets.find((a) => a.name.includes(browser));
+    const found = latest.assets.find(
+      (a) => a.name === `x-helper-translator-${browser}.zip`
+    );
     if (!found) throw new Error(`${latest.tag_name} has no ${browser} file.`);
     return found;
   };

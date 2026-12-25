@@ -10,10 +10,10 @@ export interface FloatingUICallbacks {
   onUndoClick: () => void;
 }
 
-const HOST_ID = "x-live-translator-host";
+const HOST_ID = "x-helper-translator-host";
 
 const UNDO_ICON_SVG = `
-<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M3 7v6h6"/>
   <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
 </svg>
@@ -201,6 +201,11 @@ const SHADOW_STYLES = `
 }
 `;
 
+function parseSvg(markup: string): Node {
+  const doc = new DOMParser().parseFromString(markup.trim(), "image/svg+xml");
+  return document.importNode(doc.documentElement, true);
+}
+
 export class FloatingTranslateUI {
   private host: HTMLDivElement | null = null;
   private wrap: HTMLDivElement | null = null;
@@ -248,7 +253,7 @@ export class FloatingTranslateUI {
     undoBtn.className = "xlt-btn xlt-undo";
     undoBtn.title = "Undo translation";
     undoBtn.setAttribute("aria-label", "Undo translation");
-    undoBtn.innerHTML = UNDO_ICON_SVG;
+    undoBtn.append(parseSvg(UNDO_ICON_SVG));
 
     const translateBtn = document.createElement("button");
     translateBtn.type = "button";
@@ -305,7 +310,7 @@ export class FloatingTranslateUI {
     btn.className = `xlt-btn xlt-translate style-${iconStyle}`;
     btn.style.setProperty("--xlt-dot", dotColor);
     btn.style.setProperty("--xlt-border", dotBorderColor);
-    if (iconStyle === "addon") btn.innerHTML = ADDON_ICON_SVG;
+    if (iconStyle === "addon") btn.replaceChildren(parseSvg(ADDON_ICON_SVG));
     else btn.textContent = iconStyle === "xt" ? "xt" : "";
     this.setState(this.state);
   }

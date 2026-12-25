@@ -60,7 +60,7 @@ export function findEditableRoot(target: EventTarget | null): HTMLElement | null
   if (!startEl) return null;
 
   // Never attach to our own Shadow DOM host
-  if (startEl.id === "x-live-translator-host") return null;
+  if (startEl.id === "x-helper-translator-host") return null;
 
   if (startEl instanceof HTMLInputElement) {
     return isTextInput(startEl) ? startEl : null;

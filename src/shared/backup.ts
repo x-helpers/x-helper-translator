@@ -5,7 +5,9 @@ import {
 } from "./settings";
 import { PROVIDERS } from "./providers";
 
-const APP_ID = "x-translator";
+const APP_ID = "x-helper-translator";
+/** Files exported before the extension was renamed. */
+const OLD_APP_ID = "x-translator";
 const FORMAT_VERSION = 1;
 
 export function serializeSettings(
@@ -50,11 +52,11 @@ export function parseBackup(
   if (
     typeof record !== "object" ||
     record === null ||
-    record.app !== APP_ID ||
+    (record.app !== APP_ID && record.app !== OLD_APP_ID) ||
     typeof record.settings !== "object" ||
     record.settings === null
   ) {
-    throw new Error("This is not an x-translator settings file.");
+    throw new Error("This is not an x-helper-translator settings file.");
   }
   if (typeof record.version !== "number" || record.version > FORMAT_VERSION) {
     throw new Error(

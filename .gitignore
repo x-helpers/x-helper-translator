@@ -8,4 +8,4 @@ secrets/
 _site/
 releases.json
 release-notes.md
-x-translator-*.zip
+x-helper-translator-*.zip

@@ -83,7 +83,7 @@ export function initBackup(): void {
     );
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "x-translator-settings.json";
+    link.download = "x-helper-translator-settings.json";
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
     setMessage(

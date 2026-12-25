@@ -1,8 +1,8 @@
-<img width="1280" height="640" alt="x-translator-social-preview" src="https://github.com/user-attachments/assets/9f92e181-46a1-42d0-ac44-3ebd41c659a3" />
+<img width="1280" height="640" alt="x-helper-translator" src="assets/brand/social-preview.png" />
 
-# x-translator
+# x-helper-translator
 
-**[Download the latest version](https://x-helpers.github.io/x-translator/)** for Chrome and Firefox · [All releases](https://github.com/x-helpers/x-translator/releases)
+**[Download the latest version](https://x-helpers.github.io/x-helper-translator/)** for Chrome and Firefox · [All releases](https://github.com/x-helpers/x-helper-translator/releases)
 
 A lightweight, cross-browser extension (Google Chrome & Mozilla Firefox, Manifest V3) that shows a floating translate button inside the corner of any focused editable text field. Clicking it (or pressing `Alt+Shift+T`) translates the field's text into your target language and replaces it safely in-place, with one-click Undo.
 
@@ -16,7 +16,7 @@ A lightweight, cross-browser extension (Google Chrome & Mozilla Firefox, Manifes
   - Online: Google Translate (default, no key), MyMemory (no key), LibreTranslate, DeepL, Microsoft Translator
   - AI with your own API key: OpenAI, Claude, Gemini, DeepSeek, Mistral, Groq, OpenRouter, or any OpenAI-compatible server
 - **Custom shortcut:** `Alt+Shift+T` by default. It follows the physical key, so it also works on Persian, Arabic or Russian keyboard layouts.
-- **Backup:** export and import settings as JSON, or save them to Google Drive in `.x-helpers/x-translator`. API keys are only included if you ask for it.
+- **Backup:** export and import settings as JSON, or save them to Google Drive in `.x-helpers/x-helper-translator`. API keys are only included if you ask for it.
 - **Popup controls:** languages, provider, global switch and per-site switch.
 
 API keys are kept in this browser only (`storage.local`) and are never synced.
@@ -48,7 +48,7 @@ You can also build a single target with `npm run build:chrome` or `npm run build
 
 ## Releases
 
-Every push to `main` runs `.github/workflows/release.yml`. It tests and builds the extension, publishes a GitHub release with the Chrome and Firefox files and a list of changes, and updates the [download page](https://x-helpers.github.io/x-translator/).
+Every push to `main` runs `.github/workflows/release.yml`. It tests and builds the extension, publishes a GitHub release with the Chrome and Firefox files and a list of changes, and updates the [download page](https://x-helpers.github.io/x-helper-translator/).
 
 - **Version:** a commit that starts with `feat:` raises the middle number, `feat!:` or `fix!:` the first, anything else the last. To choose a version yourself, set a higher one in `package.json`.
 - **List of changes:** made from the commit messages. Lines that start with `- ` in a commit's body are listed instead of its title.
@@ -72,4 +72,4 @@ Work on `dev` and merge into `main` to release.
 Firefox removes temporary add-ons when it closes. A permanent install needs a file signed by Mozilla.
 
 
-<img src="assets/brand/x-translator-512.png" alt="" width="112">
+<img src="assets/brand/x-helper-translator-512.png" alt="" width="112">
