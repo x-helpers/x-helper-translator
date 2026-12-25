@@ -1,4 +1,4 @@
-<img src="assets/brand/x-translator-512.png" alt="" width="112">
+<img width="1280" height="640" alt="x-translator-social-preview" src="https://github.com/user-attachments/assets/9f92e181-46a1-42d0-ac44-3ebd41c659a3" />
 
 # x-translator
 
@@ -70,3 +70,6 @@ Work on `dev` and merge into `main` to release.
 4. Select `dist/firefox/manifest.json`.
 
 Firefox removes temporary add-ons when it closes. A permanent install needs a file signed by Mozilla.
+
+
+<img src="assets/brand/x-translator-512.png" alt="" width="112">
