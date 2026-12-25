@@ -19,7 +19,8 @@ describe("built extension manifests and artifacts", () => {
 
     const manifest = readJson(manifestPath);
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe("x-live-translator");
+    expect(manifest.name).toBe("x-translator");
+    expect(manifest.permissions).toContain("identity");
     expect(manifest.background).toEqual({ service_worker: "background.js" });
     expect(manifest.browser_specific_settings).toBeUndefined();
 
@@ -32,6 +33,8 @@ describe("built extension manifests and artifacts", () => {
       "options/options.html",
       "options/options.css",
       "options/options.js",
+      "donate/qr-btc.svg",
+      "donate/metamask.svg",
       "icons/icon-16.png",
       "icons/icon-32.png",
       "icons/icon-48.png",
@@ -50,7 +53,8 @@ describe("built extension manifests and artifacts", () => {
 
     const manifest = readJson(manifestPath);
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe("x-live-translator");
+    expect(manifest.name).toBe("x-translator");
+    expect(manifest.permissions).toContain("identity");
     expect(manifest.background).toEqual({ scripts: ["background.js"] });
     expect(manifest.browser_specific_settings).toEqual({
       gecko: {
@@ -68,6 +72,8 @@ describe("built extension manifests and artifacts", () => {
       "options/options.html",
       "options/options.css",
       "options/options.js",
+      "donate/qr-btc.svg",
+      "donate/metamask.svg",
       "icons/icon-16.png",
       "icons/icon-32.png",
       "icons/icon-48.png",

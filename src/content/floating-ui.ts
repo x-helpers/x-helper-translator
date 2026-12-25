@@ -1,3 +1,8 @@
+import { ADDON_ICON_SVG } from "../shared/icons";
+import { DEFAULT_SETTINGS, type AppearanceSettings } from "../shared/settings";
+import { formatShortcut } from "../shared/shortcut";
+import { computeIconPosition, resolveIconX } from "./position";
+
 export type FloatingState = "idle" | "loading";
 
 export interface FloatingUICallbacks {
@@ -37,7 +42,7 @@ const SHADOW_STYLES = `
   direction: ltr;
 }
 
-.xlt-wrap.rtl {
+.xlt-wrap.on-left {
   direction: rtl;
 }
 
@@ -64,15 +69,9 @@ const SHADOW_STYLES = `
 
 .xlt-btn.xlt-translate {
   position: relative;
-  box-sizing: content-box;
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid #ffffff;
-  border-radius: 50%;
-  background: #ef4444;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.32);
 }
 
+/* Larger click area than the visible icon */
 .xlt-btn.xlt-translate::before {
   content: "";
   position: absolute;
@@ -80,9 +79,52 @@ const SHADOW_STYLES = `
 }
 
 .xlt-btn.xlt-translate:hover:not(:disabled) {
-  background: #dc2626;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.4);
   transform: scale(1.08);
+}
+
+.xlt-btn.style-dot {
+  box-sizing: content-box;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--xlt-border);
+  border-radius: 50%;
+  background: var(--xlt-dot);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.32);
+}
+
+.xlt-btn.style-dot:hover:not(:disabled) {
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.48);
+}
+
+.xlt-btn.style-xt {
+  width: 26px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(199, 210, 254, 0.34));
+  -webkit-backdrop-filter: blur(6px) saturate(170%);
+  backdrop-filter: blur(6px) saturate(170%);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22), 0 0 0 0.5px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.9);
+}
+
+.xlt-btn.style-addon {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.3));
+}
+
+.xlt-btn.style-addon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .xlt-btn.xlt-translate:active:not(:disabled) {
@@ -121,7 +163,9 @@ const SHADOW_STYLES = `
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
+  width: max-content;
   max-width: 260px;
+  direction: ltr;
   padding: 6px 10px;
   border-radius: 7px;
   background: #991b1b;
@@ -136,9 +180,14 @@ const SHADOW_STYLES = `
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.xlt-tooltip.rtl {
+.xlt-wrap.on-left .xlt-tooltip {
   right: auto;
   left: 0;
+}
+
+.xlt-wrap.near-bottom .xlt-tooltip {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 .xlt-tooltip.visible {
@@ -159,6 +208,8 @@ export class FloatingTranslateUI {
   private undoBtn: HTMLButtonElement | null = null;
   private tooltip: HTMLDivElement | null = null;
 
+  private appearance: AppearanceSettings = DEFAULT_SETTINGS;
+  private shortcut: string | null = DEFAULT_SETTINGS.shortcut;
   private targetEl: HTMLElement | null = null;
   private state: FloatingState = "idle";
   private errorTimer: number | null = null;
@@ -201,8 +252,6 @@ export class FloatingTranslateUI {
 
     const translateBtn = document.createElement("button");
     translateBtn.type = "button";
-    translateBtn.className = "xlt-btn xlt-translate";
-    translateBtn.title = "Translate (Alt+T)";
     translateBtn.setAttribute("aria-label", "Translate text");
 
     // Prevent stealing focus from the active input/editor on mousedown
@@ -238,6 +287,33 @@ export class FloatingTranslateUI {
     this.translateBtn = translateBtn;
     this.undoBtn = undoBtn;
     this.tooltip = tooltip;
+    this.renderAppearance();
+  }
+
+  /** Applies the user's icon choice; pass null when the shortcut is off. */
+  configure(appearance: AppearanceSettings, shortcut: string | null): void {
+    this.appearance = appearance;
+    this.shortcut = shortcut;
+    this.renderAppearance();
+    this.repositionNow();
+  }
+
+  private renderAppearance(): void {
+    const btn = this.translateBtn;
+    if (!btn) return;
+    const { iconStyle, dotColor, dotBorderColor } = this.appearance;
+    btn.className = `xlt-btn xlt-translate style-${iconStyle}`;
+    btn.style.setProperty("--xlt-dot", dotColor);
+    btn.style.setProperty("--xlt-border", dotBorderColor);
+    if (iconStyle === "addon") btn.innerHTML = ADDON_ICON_SVG;
+    else btn.textContent = iconStyle === "xt" ? "xt" : "";
+    this.setState(this.state);
+  }
+
+  private idleTitle(): string {
+    return this.shortcut
+      ? `Translate (${formatShortcut(this.shortcut)})`
+      : "Translate";
   }
 
   showFor(el: HTMLElement, options?: { showUndo?: boolean }): void {
@@ -271,7 +347,7 @@ export class FloatingTranslateUI {
     } else {
       this.translateBtn.disabled = false;
       this.translateBtn.classList.remove("loading");
-      this.translateBtn.title = "Translate (Alt+T)";
+      this.translateBtn.title = this.idleTitle();
     }
   }
 
@@ -362,26 +438,22 @@ export class FloatingTranslateUI {
 
     const isRtl =
       window.getComputedStyle(this.targetEl).direction === "rtl";
-    this.wrap.classList.toggle("rtl", isRtl);
-    this.tooltip?.classList.toggle("rtl", isRtl);
+    const onLeft = resolveIconX(this.appearance.iconX, isRtl) === "left";
+    this.wrap.classList.toggle("on-left", onLeft);
 
-    const wrapWidth = this.wrap.offsetWidth || 11;
-    const wrapHeight = this.wrap.offsetHeight || 11;
-    const padX = 4;
-    const padY = 4;
-
-    // Pin to the top-end corner of the field, following the input direction.
-    let top = rect.top + padY;
-    let left = isRtl
-      ? rect.left + padX
-      : rect.right - wrapWidth - padX;
-
-    // Clamp inside viewport
-    left = Math.max(4, Math.min(left, vw - wrapWidth - 4));
-    top = Math.max(4, Math.min(top, vh - wrapHeight - 4));
-
-    this.wrap.style.left = `${Math.round(left)}px`;
-    this.wrap.style.top = `${Math.round(top)}px`;
+    const { left, top } = computeIconPosition({
+      rect,
+      size: {
+        width: this.wrap.offsetWidth || 11,
+        height: this.wrap.offsetHeight || 11,
+      },
+      viewport: { width: vw, height: vh },
+      rtl: isRtl,
+      appearance: this.appearance,
+    });
+    this.wrap.classList.toggle("near-bottom", top > vh - 90);
+    this.wrap.style.left = `${left}px`;
+    this.wrap.style.top = `${top}px`;
   }
 
   destroy(): void {

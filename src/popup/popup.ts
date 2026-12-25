@@ -2,7 +2,8 @@ import {
   getActiveTabHostname,
   openOptionsPage,
 } from "../shared/browser-api";
-import { SOURCE_LANGUAGES, TARGET_LANGUAGES } from "../shared/languages";
+import { fillLanguageSelects } from "../shared/language-select";
+import { PROVIDERS, getProvider } from "../shared/providers";
 import {
   isSiteDisabled,
   loadSettings,
@@ -11,6 +12,7 @@ import {
   type ExtensionSettings,
   type ProviderId,
 } from "../shared/settings";
+import { formatShortcut } from "../shared/shortcut";
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -25,130 +27,104 @@ const disableSiteToggle = byId<HTMLInputElement>("disableSiteToggle");
 const sourceLangSelect = byId<HTMLSelectElement>("sourceLang");
 const targetLangSelect = byId<HTMLSelectElement>("targetLang");
 const providerSelect = byId<HTMLSelectElement>("provider");
-const openaiFields = byId<HTMLElement>("openaiFields");
-const libreFields = byId<HTMLElement>("libreFields");
-const openaiBaseUrlInput = byId<HTMLInputElement>("openaiBaseUrl");
-const openaiApiKeyInput = byId<HTMLInputElement>("openaiApiKey");
-const openaiModelInput = byId<HTMLInputElement>("openaiModel");
-const libreUrlInput = byId<HTMLInputElement>("libreTranslateUrl");
-const libreKeyInput = byId<HTMLInputElement>("libreTranslateApiKey");
 const saveStatus = byId<HTMLElement>("saveStatus");
-const openOptionsBtn = byId<HTMLButtonElement>("openOptionsBtn");
 
 let currentHostname: string | null = null;
 let statusTimer: number | null = null;
 
-function populateLanguages(): void {
-  sourceLangSelect.innerHTML = "";
-  for (const lang of SOURCE_LANGUAGES) {
-    const opt = document.createElement("option");
-    opt.value = lang.code;
-    opt.textContent =
-      lang.code === "auto"
-        ? lang.name
-        : `${lang.name} (${lang.nativeName})`;
-    sourceLangSelect.appendChild(opt);
-  }
-
-  targetLangSelect.innerHTML = "";
-  for (const lang of TARGET_LANGUAGES) {
-    const opt = document.createElement("option");
-    opt.value = lang.code;
-    opt.textContent = `${lang.name} (${lang.nativeName})`;
-    targetLangSelect.appendChild(opt);
-  }
-}
-
-function updateProviderVisibility(provider: ProviderId): void {
-  openaiFields.hidden = provider !== "openai";
-  libreFields.hidden = provider !== "libretranslate";
-}
-
-function flashSaved(): void {
-  saveStatus.textContent = "Saved";
+function flash(text: string): void {
+  saveStatus.textContent = text;
   if (statusTimer !== null) window.clearTimeout(statusTimer);
   statusTimer = window.setTimeout(() => {
     saveStatus.textContent = "";
   }, 1400);
 }
 
-function applySettingsToForm(settings: ExtensionSettings): void {
+function render(settings: ExtensionSettings): void {
   enabledToggle.checked = settings.enabled;
   sourceLangSelect.value = settings.sourceLang;
   targetLangSelect.value = settings.targetLang;
   providerSelect.value = settings.provider;
-  openaiBaseUrlInput.value = settings.openaiBaseUrl;
-  openaiApiKeyInput.value = settings.openaiApiKey;
-  openaiModelInput.value = settings.openaiModel;
-  libreUrlInput.value = settings.libreTranslateUrl;
-  libreKeyInput.value = settings.libreTranslateApiKey;
-  updateProviderVisibility(settings.provider);
-
   if (currentHostname) {
     disableSiteToggle.checked = isSiteDisabled(settings, currentHostname);
   }
+
+  const info = getProvider(settings.provider);
+  byId("keyNotice").hidden =
+    info.key !== "required" || Boolean(settings.apiKeys[settings.provider]);
+  byId("keyNoticeText").textContent = `${info.name} needs your API key.`;
+  byId("shortcutHint").textContent = settings.enableShortcut
+    ? formatShortcut(settings.shortcut)
+    : "";
 }
 
-async function persistForm(): Promise<void> {
-  await saveSettings({
-    enabled: enabledToggle.checked,
-    sourceLang: sourceLangSelect.value,
-    targetLang: targetLangSelect.value,
-    provider: providerSelect.value as ProviderId,
-    openaiBaseUrl: openaiBaseUrlInput.value.trim(),
-    openaiApiKey: openaiApiKeyInput.value.trim(),
-    openaiModel: openaiModelInput.value.trim(),
-    libreTranslateUrl: libreUrlInput.value.trim(),
-    libreTranslateApiKey: libreKeyInput.value.trim(),
-  });
-  flashSaved();
+function save(change: Partial<ExtensionSettings>): void {
+  saveSettings(change).then(
+    (next) => {
+      render(next);
+      flash("Saved");
+    },
+    () => flash("Not saved")
+  );
+}
+
+function fillProviders(): void {
+  for (const [kind, label] of [
+    ["online", "Online translators"],
+    ["ai", "AI models"],
+  ] as const) {
+    const group = document.createElement("optgroup");
+    group.label = label;
+    for (const info of PROVIDERS.filter((p) => p.kind === kind)) {
+      const option = document.createElement("option");
+      option.value = info.id;
+      option.textContent = info.name;
+      group.append(option);
+    }
+    providerSelect.append(group);
+  }
 }
 
 async function init(): Promise<void> {
-  populateLanguages();
+  fillLanguageSelects(sourceLangSelect, targetLangSelect);
+  fillProviders();
 
   const [settings, hostname] = await Promise.all([
     loadSettings(),
     getActiveTabHostname(),
   ]);
-
   currentHostname = hostname;
   if (hostname) {
     siteHostEl.textContent = hostname;
     siteBar.hidden = false;
   }
+  render(settings);
 
-  applySettingsToForm(settings);
-
-  enabledToggle.addEventListener("change", () => void persistForm());
-  sourceLangSelect.addEventListener("change", () => void persistForm());
-  targetLangSelect.addEventListener("change", () => void persistForm());
-  providerSelect.addEventListener("change", () => {
-    updateProviderVisibility(providerSelect.value as ProviderId);
-    void persistForm();
-  });
-
-  const textInputs = [
-    openaiBaseUrlInput,
-    openaiApiKeyInput,
-    openaiModelInput,
-    libreUrlInput,
-    libreKeyInput,
-  ];
-  for (const input of textInputs) {
-    input.addEventListener("change", () => void persistForm());
-  }
-
+  enabledToggle.addEventListener("change", () =>
+    save({ enabled: enabledToggle.checked })
+  );
+  sourceLangSelect.addEventListener("change", () =>
+    save({ sourceLang: sourceLangSelect.value })
+  );
+  targetLangSelect.addEventListener("change", () =>
+    save({ targetLang: targetLangSelect.value })
+  );
+  providerSelect.addEventListener("change", () =>
+    save({ provider: providerSelect.value as ProviderId })
+  );
   disableSiteToggle.addEventListener("change", () => {
     if (!currentHostname) return;
-    void setSiteDisabled(currentHostname, disableSiteToggle.checked).then(
-      () => flashSaved()
+    void setSiteDisabled(currentHostname, disableSiteToggle.checked).then(() =>
+      flash("Saved")
     );
   });
-
-  openOptionsBtn.addEventListener("click", () => {
-    void openOptionsPage();
-  });
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-section]"
+  )) {
+    button.addEventListener("click", () => {
+      void openOptionsPage(button.dataset.section).then(() => window.close());
+    });
+  }
 }
 
 void init();

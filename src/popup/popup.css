@@ -133,17 +133,16 @@ input:focus {
   box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
 }
 
-.provider-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
+.notice {
+  margin: 0;
+  padding: 8px 10px;
   border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 12px;
 }
 
-.provider-box[hidden] {
+.notice[hidden] {
   display: none;
 }
 

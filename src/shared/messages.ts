@@ -16,14 +16,6 @@ export type TranslateResponse =
       error: string;
     };
 
-export interface TriggerTranslateCommandMessage {
-  type: "TRIGGER_TRANSLATE_FOCUSED";
-}
-
-export type ExtensionMessage =
-  | TranslateRequestMessage
-  | TriggerTranslateCommandMessage;
-
 export function isTranslateRequestMessage(
   msg: unknown
 ): msg is TranslateRequestMessage {
@@ -32,15 +24,5 @@ export function isTranslateRequestMessage(
     msg !== null &&
     (msg as { type?: unknown }).type === "TRANSLATE_TEXT" &&
     typeof (msg as { text?: unknown }).text === "string"
-  );
-}
-
-export function isTriggerTranslateCommandMessage(
-  msg: unknown
-): msg is TriggerTranslateCommandMessage {
-  return (
-    typeof msg === "object" &&
-    msg !== null &&
-    (msg as { type?: unknown }).type === "TRIGGER_TRANSLATE_FOCUSED"
   );
 }

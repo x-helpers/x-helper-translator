@@ -1,200 +1,159 @@
-import { runtimeSendMessage } from "../shared/browser-api";
-import { SOURCE_LANGUAGES, TARGET_LANGUAGES } from "../shared/languages";
-import type {
-  TranslateRequestMessage,
-  TranslateResponse,
-} from "../shared/messages";
 import {
-  loadSettings,
-  saveSettings,
-  setSiteDisabled,
-  type ExtensionSettings,
-  type ProviderId,
+  addStorageChangedListener,
+  getExtensionVersion,
+} from "../shared/browser-api";
+import { REQUESTS_URL } from "../shared/donate";
+import { fillLanguageSelects } from "../shared/language-select";
+import {
+  API_KEYS_STORAGE_KEY,
+  SETTINGS_STORAGE_KEY,
 } from "../shared/settings";
+import { initAppearance } from "./appearance";
+import { initBackup } from "./backup";
+import { byId } from "./dom";
+import { initDonate } from "./donate";
+import { initProvider } from "./provider";
+import { initShortcut } from "./shortcut";
+import { store } from "./store";
 
-function byId<T extends HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`Missing element #${id}`);
-  return el as T;
-}
+function initGeneral(): void {
+  const enabled = byId<HTMLInputElement>("enabledToggle");
+  const siteInput = byId<HTMLInputElement>("addSiteInput");
+  const siteList = byId("disabledSitesList");
 
-const enabledToggle = byId<HTMLInputElement>("enabledToggle");
-const shortcutToggle = byId<HTMLInputElement>("shortcutToggle");
-const sourceLangSelect = byId<HTMLSelectElement>("sourceLang");
-const targetLangSelect = byId<HTMLSelectElement>("targetLang");
-const providerSelect = byId<HTMLSelectElement>("provider");
-const openaiFields = byId<HTMLElement>("openaiFields");
-const libreFields = byId<HTMLElement>("libreFields");
-const openaiBaseUrlInput = byId<HTMLInputElement>("openaiBaseUrl");
-const openaiApiKeyInput = byId<HTMLInputElement>("openaiApiKey");
-const openaiModelInput = byId<HTMLInputElement>("openaiModel");
-const libreUrlInput = byId<HTMLInputElement>("libreTranslateUrl");
-const libreKeyInput = byId<HTMLInputElement>("libreTranslateApiKey");
-const saveBtn = byId<HTMLButtonElement>("saveBtn");
-const saveStatus = byId<HTMLElement>("saveStatus");
-const testInput = byId<HTMLInputElement>("testInput");
-const testBtn = byId<HTMLButtonElement>("testBtn");
-const testOutput = byId<HTMLElement>("testOutput");
-const addSiteInput = byId<HTMLInputElement>("addSiteInput");
-const addSiteBtn = byId<HTMLButtonElement>("addSiteBtn");
-const disabledSitesList = byId<HTMLUListElement>("disabledSitesList");
-
-let statusTimer: number | null = null;
-
-function populateLanguages(): void {
-  sourceLangSelect.innerHTML = "";
-  for (const lang of SOURCE_LANGUAGES) {
-    const opt = document.createElement("option");
-    opt.value = lang.code;
-    opt.textContent =
-      lang.code === "auto"
-        ? lang.name
-        : `${lang.name} (${lang.nativeName})`;
-    sourceLangSelect.appendChild(opt);
-  }
-
-  targetLangSelect.innerHTML = "";
-  for (const lang of TARGET_LANGUAGES) {
-    const opt = document.createElement("option");
-    opt.value = lang.code;
-    opt.textContent = `${lang.name} (${lang.nativeName})`;
-    targetLangSelect.appendChild(opt);
-  }
-}
-
-function updateProviderVisibility(provider: ProviderId): void {
-  openaiFields.hidden = provider !== "openai";
-  libreFields.hidden = provider !== "libretranslate";
-}
-
-function showSaved(msg = "Settings saved"): void {
-  saveStatus.textContent = msg;
-  if (statusTimer !== null) window.clearTimeout(statusTimer);
-  statusTimer = window.setTimeout(() => {
-    saveStatus.textContent = "";
-  }, 1800);
-}
-
-function renderDisabledSites(sites: string[]): void {
-  disabledSitesList.innerHTML = "";
-  if (sites.length === 0) {
-    const li = document.createElement("li");
-    li.className = "site-empty";
-    li.textContent = "No disabled sites.";
-    disabledSitesList.appendChild(li);
-    return;
-  }
-
-  for (const host of sites) {
-    const li = document.createElement("li");
-    li.className = "site-item";
-    const span = document.createElement("span");
-    span.textContent = host;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "remove-btn";
-    btn.textContent = "Remove";
-    btn.addEventListener("click", () => {
-      void setSiteDisabled(host, false).then((updated) => {
-        renderDisabledSites(updated.disabledSites);
-        showSaved();
-      });
-    });
-    li.append(span, btn);
-    disabledSitesList.appendChild(li);
-  }
-}
-
-function applySettings(settings: ExtensionSettings): void {
-  enabledToggle.checked = settings.enabled;
-  shortcutToggle.checked = settings.enableShortcut;
-  sourceLangSelect.value = settings.sourceLang;
-  targetLangSelect.value = settings.targetLang;
-  providerSelect.value = settings.provider;
-  openaiBaseUrlInput.value = settings.openaiBaseUrl;
-  openaiApiKeyInput.value = settings.openaiApiKey;
-  openaiModelInput.value = settings.openaiModel;
-  libreUrlInput.value = settings.libreTranslateUrl;
-  libreKeyInput.value = settings.libreTranslateApiKey;
-  updateProviderVisibility(settings.provider);
-  renderDisabledSites(settings.disabledSites);
-}
-
-async function persist(): Promise<ExtensionSettings> {
-  const updated = await saveSettings({
-    enabled: enabledToggle.checked,
-    enableShortcut: shortcutToggle.checked,
-    sourceLang: sourceLangSelect.value,
-    targetLang: targetLangSelect.value,
-    provider: providerSelect.value as ProviderId,
-    openaiBaseUrl: openaiBaseUrlInput.value.trim(),
-    openaiApiKey: openaiApiKeyInput.value.trim(),
-    openaiModel: openaiModelInput.value.trim(),
-    libreTranslateUrl: libreUrlInput.value.trim(),
-    libreTranslateApiKey: libreKeyInput.value.trim(),
+  enabled.addEventListener("change", () => {
+    void store.update({ enabled: enabled.checked });
   });
-  showSaved();
-  return updated;
-}
-
-async function runTestTranslation(): Promise<void> {
-  await persist();
-  const text = testInput.value.trim();
-  if (!text) return;
-
-  testBtn.disabled = true;
-  testOutput.classList.remove("error");
-  testOutput.textContent = "Translating...";
-
-  try {
-    const req: TranslateRequestMessage = { type: "TRANSLATE_TEXT", text };
-    const res = await runtimeSendMessage<TranslateResponse>(req);
-    if (!res || !res.ok) {
-      throw new Error(res?.error || "Translation failed.");
-    }
-    testOutput.textContent = res.translatedText;
-  } catch (err) {
-    testOutput.classList.add("error");
-    testOutput.textContent =
-      err instanceof Error ? err.message : "Translation failed.";
-  } finally {
-    testBtn.disabled = false;
-  }
-}
-
-async function init(): Promise<void> {
-  populateLanguages();
-  const settings = await loadSettings();
-  applySettings(settings);
-
-  providerSelect.addEventListener("change", () => {
-    updateProviderVisibility(providerSelect.value as ProviderId);
-  });
-
-  saveBtn.addEventListener("click", () => void persist());
-  enabledToggle.addEventListener("change", () => void persist());
-  shortcutToggle.addEventListener("change", () => void persist());
-  sourceLangSelect.addEventListener("change", () => void persist());
-  targetLangSelect.addEventListener("change", () => void persist());
-
-  testBtn.addEventListener("click", () => void runTestTranslation());
-
-  addSiteBtn.addEventListener("click", () => {
-    const raw = addSiteInput.value.trim().toLowerCase();
+  byId<HTMLFormElement>("addSiteForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = siteInput.value.trim().toLowerCase();
     if (!raw) return;
     let host = raw;
     try {
-      if (raw.includes("://")) {
-        host = new URL(raw).hostname.toLowerCase();
-      }
+      host = new URL(raw.includes("://") ? raw : `https://${raw}`).hostname;
     } catch {
-      // keep raw hostname
+      // Keep what the user typed
     }
-    void setSiteDisabled(host, true).then((updated) => {
-      addSiteInput.value = "";
-      renderDisabledSites(updated.disabledSites);
-      showSaved();
+    siteInput.value = "";
+    void store.update((s) => ({ disabledSites: [...s.disabledSites, host] }));
+  });
+
+  store.subscribe((s) => {
+    enabled.checked = s.enabled;
+    siteList.replaceChildren(
+      ...s.disabledSites.map((host) => {
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = host;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "link-btn danger";
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", `Remove ${host}`);
+        remove.addEventListener("click", () => {
+          void store.update((current) => ({
+            disabledSites: current.disabledSites.filter((h) => h !== host),
+          }));
+        });
+        item.append(name, remove);
+        return item;
+      })
+    );
+    if (s.disabledSites.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "empty";
+      empty.textContent = "No sites yet.";
+      siteList.append(empty);
+    }
+  });
+}
+
+function initLanguages(): void {
+  const source = byId<HTMLSelectElement>("sourceLang");
+  const target = byId<HTMLSelectElement>("targetLang");
+  fillLanguageSelects(source, target);
+  source.addEventListener("change", () => {
+    void store.update({ sourceLang: source.value });
+  });
+  target.addEventListener("change", () => {
+    void store.update({ targetLang: target.value });
+  });
+  store.subscribe((s) => {
+    source.value = s.sourceLang;
+    target.value = s.targetLang;
+  });
+}
+
+function initTabs(onChange: (name: string) => void): void {
+  const tabs = Array.from(
+    byId("tabs").querySelectorAll<HTMLButtonElement>("[role=tab]")
+  );
+  const nameOf = (tab: HTMLButtonElement) => tab.dataset.tab as string;
+
+  const select = (name: string) => {
+    const active = tabs.find((t) => nameOf(t) === name) ?? tabs[0];
+    for (const tab of tabs) {
+      const on = tab === active;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      byId(`panel-${nameOf(tab)}`).hidden = !on;
+    }
+    active.scrollIntoView({ block: "nearest", inline: "nearest" });
+    onChange(nameOf(active));
+  };
+
+  for (const [index, tab] of tabs.entries()) {
+    const panel = byId(`panel-${nameOf(tab)}`);
+    tab.id = `tab-${nameOf(tab)}`;
+    tab.setAttribute("aria-controls", panel.id);
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+    tab.addEventListener("click", () => {
+      history.replaceState(null, "", `#${nameOf(tab)}`);
+      select(nameOf(tab));
+      window.scrollTo(0, 0);
     });
+    tab.addEventListener("keydown", (e) => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
+        e.key
+      ];
+      if (!step) return;
+      e.preventDefault();
+      const next = tabs[(index + step + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    });
+  }
+  window.addEventListener("hashchange", () => select(location.hash.slice(1)));
+  select(location.hash.slice(1));
+}
+
+async function init(): Promise<void> {
+  const version = getExtensionVersion();
+  byId("version").textContent = version ? `Version ${version}` : "";
+  byId<HTMLAnchorElement>("requestLink").href = REQUESTS_URL;
+
+  initGeneral();
+  const appearance = initAppearance();
+  initLanguages();
+  const shortcut = initShortcut();
+  initProvider();
+  initBackup();
+  initDonate();
+  await store.reload();
+  initTabs((name) => {
+    appearance.showPreview(name === "appearance");
+    shortcut.stopRecording();
+  });
+
+  // Keep this page current when the popup or another window changes settings.
+  addStorageChangedListener((changes) => {
+    if (
+      !document.hasFocus() &&
+      (SETTINGS_STORAGE_KEY in changes || API_KEYS_STORAGE_KEY in changes)
+    ) {
+      void store.reload();
+    }
   });
 }
 

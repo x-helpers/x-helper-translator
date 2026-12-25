@@ -14,11 +14,14 @@ const pkg = JSON.parse(
   fs.readFileSync(path.join(rootDir, "package.json"), "utf8")
 );
 
+const CHROME_PUBLIC_KEY =
+  "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArmb7cn01FhT5+jMSAUxdExgWAI2uoUntqv9yvYSUTQChU7Gkn3+v3qi9TBMbEat7j92xZMojI1dHo0pWuhm6ojEW3AWtbysqRVuTfdiNhEPwT5iH53LX4XEU3XfwbR86PN9i6T5/dn6ruqDvMYDFBgrYiL0cVAhD9QdJwsCuJ7ygOwwmRckyM6h9xBNJlfIsUErEgrcuh1zVoqFei6KMDbDYAF9P/uHNp5wj2pGVDI4gQkFOGUt3JZjKzlT5gCSX07KMUqZVoopmTBclZZLqVZlh6XDLaBqzhKY3YJ++VVBOTbJUbehjrLqupJfsWFCli680bSkZrPAlEQpxbJa1DwIDAQAB";
+
 function createManifest(target) {
   const base = {
     manifest_version: 3,
-    name: "x-live-translator",
-    version: pkg.version,
+    name: "x-translator",
+    version: process.env.EXTENSION_VERSION || pkg.version,
     description:
       "Translate text inside any web input, textarea, or rich text field with a floating corner icon.",
     icons: {
@@ -28,7 +31,7 @@ function createManifest(target) {
       128: "icons/icon-128.png",
     },
     action: {
-      default_title: "x-live-translator",
+      default_title: "x-translator",
       default_popup: "popup/popup.html",
       default_icon: {
         16: "icons/icon-16.png",
@@ -40,7 +43,7 @@ function createManifest(target) {
       page: "options/options.html",
       open_in_tab: true,
     },
-    permissions: ["storage", "activeTab"],
+    permissions: ["storage", "activeTab", "identity"],
     host_permissions: [
       "https://translate.googleapis.com/*",
       "https://*/*",
@@ -54,19 +57,14 @@ function createManifest(target) {
         all_frames: true,
       },
     ],
-    commands: {
-      "translate-focused-field": {
-        suggested_key: {
-          default: "Alt+T",
-        },
-        description: "Translate text in the currently focused field",
-      },
-    },
   };
 
   if (target === "chrome") {
     return {
       ...base,
+      // Public half of the extension's identity. It keeps the same extension ID
+      // (and so the saved settings) when a new version is unzipped elsewhere.
+      key: CHROME_PUBLIC_KEY,
       background: {
         service_worker: "background.js",
       },
@@ -116,6 +114,9 @@ async function buildTarget(target) {
     sourcemap: false,
     define: {
       __BUILD_TARGET__: JSON.stringify(target),
+      __GOOGLE_CLIENT_ID__: JSON.stringify(
+        process.env.GOOGLE_CLIENT_ID ?? pkg.googleClientId ?? ""
+      ),
     },
   });
 
@@ -145,6 +146,10 @@ async function buildTarget(target) {
       path.join(outDir, "icons", iconName)
     );
   }
+
+  fs.cpSync(path.join(rootDir, "assets/donate"), path.join(outDir, "donate"), {
+    recursive: true,
+  });
 
   // Manifest
   const manifest = createManifest(target);

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>x-translator for Chrome and Firefox</title>
+<meta name="description" content="Translate what you type inside any text field, in one click. Free for Chrome and Firefox.">
+<meta property="og:title" content="x-translator: write in your language, send in theirs">
+<meta property="og:description" content="Translates what you type inside any text field. Free for Chrome and Firefox.">
+<meta property="og:image" content="https://x-helpers.github.io/x-translator/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="38" height="38">x-translator</a>
+  <nav aria-label="Main">
+    <a href="#changes">What's new</a>
+    <a href="https://github.com/x-helpers/x-translator">GitHub</a>
+    <a class="donate" href="https://x-helpers.github.io/requested-items/#donate">Donate</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1>Write in your language. Send it in theirs.</h1>
+      <p class="lead">x-translator puts a small button in every text field. Click it, and what you typed is translated right there.</p>
+      <div class="downloads" id="download">
+        <a class="btn" href="{{CHROME_URL}}">Download for Chrome <small>{{CHROME_SIZE}}</small></a>
+        <a class="btn second" href="{{FIREFOX_URL}}">Download for Firefox <small>{{FIREFOX_SIZE}}</small></a>
+      </div>
+      <p class="version">Version {{VERSION}}, released {{DATE}}. Free, with no ads.</p>
+    </div>
+
+    <div class="demo">
+      <p class="demo-label" id="demoLabel">Try it: click the red dot</p>
+      <div class="bubble">
+        <p id="demoText" lang="fa" dir="rtl" aria-live="polite">سلام! جلسه فردا ساعت چند شروع می‌شود؟</p>
+        <button type="button" id="demoDot" aria-label="Translate this example"></button>
+      </div>
+      <button type="button" class="again" id="demoNext">Show another language</button>
+    </div>
+  </section>
+
+  <section class="install">
+    <h2>Install it in a minute</h2>
+    <div class="columns">
+      <div>
+        <h3>Chrome, Edge, Brave</h3>
+        <ol>
+          <li>Download the Chrome file and unzip it into a folder you'll keep.</li>
+          <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
+          <li>Click <b>Load unpacked</b> and choose the folder.</li>
+        </ol>
+        <p>To update, replace the files in that folder and press the reload arrow on the extension.</p>
+      </div>
+      <div>
+        <h3>Firefox</h3>
+        <ol>
+          <li>Download the Firefox file. No need to unzip it.</li>
+          <li>Open <code>about:debugging#/runtime/this-firefox</code>.</li>
+          <li>Click <b>Load Temporary Add-on</b> and choose the file.</li>
+        </ol>
+        <p>Firefox removes temporary add-ons when it closes, so you'll need to load it again next time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>Made to stay out of your way</h2>
+    <dl>
+      <div><dt>13 translation services</dt><dd>Start free with Google Translate, or use DeepL, OpenAI, Claude, Gemini and more with your own key.</dd></div>
+      <div><dt>An icon that suits you</dt><dd>Pick a dot, a glass badge or the logo, and place it inside or outside the text field.</dd></div>
+      <div><dt>Hands on the keyboard</dt><dd>Press <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>T</kbd>, or choose your own shortcut. One click undoes a translation.</dd></div>
+    </dl>
+  </section>
+
+  <section class="changes" id="changes">
+    <h2>What's new</h2>
+    {{HISTORY}}
+    <p><a href="https://github.com/x-helpers/x-translator/releases">All releases</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Made by <a href="https://x-helpers.github.io/requested-items/">x-helpers</a>. Need another small tool? <a href="https://x-helpers.github.io/requested-items/#request">Ask us to build it</a>.</p>
+  <a class="donate" href="https://x-helpers.github.io/requested-items/#donate">Donate</a>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
