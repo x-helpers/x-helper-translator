@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>x-live-translator — Options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div class="brand">
+          <img src="../icons/icon-48.png" alt="" width="34" height="34" class="logo" />
+          <div>
+            <h1>x-live-translator</h1>
+            <p class="subtitle">Translate text inside any web input, textarea, or rich text box.</p>
+          </div>
+        </div>
+        <span class="badge" id="saveStatus"></span>
+      </header>
+
+      <section class="card">
+        <h2>General</h2>
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">Enable extension globally</div>
+            <div class="row-desc">Show the floating corner translate button on editable fields.</div>
+          </div>
+          <input type="checkbox" id="enabledToggle" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">Keyboard shortcut (<kbd>Alt</kbd>+<kbd>T</kbd>)</div>
+            <div class="row-desc">Translate the currently focused text box without clicking the icon.</div>
+          </div>
+          <input type="checkbox" id="shortcutToggle" />
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Source language</span>
+            <select id="sourceLang"></select>
+          </label>
+          <label class="field">
+            <span>Target language</span>
+            <select id="targetLang"></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Translation Provider</h2>
+        <label class="field">
+          <span>Provider</span>
+          <select id="provider">
+            <option value="google">Google Translate (Zero-config / Free)</option>
+            <option value="openai">OpenAI-Compatible Chat Completions API</option>
+            <option value="libretranslate">LibreTranslate</option>
+          </select>
+        </label>
+
+        <div id="openaiFields" class="subcard" hidden>
+          <label class="field">
+            <span>Base URL</span>
+            <input type="url" id="openaiBaseUrl" placeholder="https://api.openai.com/v1" />
+          </label>
+          <label class="field">
+            <span>API Key</span>
+            <input type="password" id="openaiApiKey" placeholder="sk-..." autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input type="text" id="openaiModel" placeholder="gpt-4o-mini" />
+          </label>
+        </div>
+
+        <div id="libreFields" class="subcard" hidden>
+          <label class="field">
+            <span>Endpoint URL</span>
+            <input type="url" id="libreTranslateUrl" placeholder="https://libretranslate.com/translate" />
+          </label>
+          <label class="field">
+            <span>API Key (optional)</span>
+            <input type="password" id="libreTranslateApiKey" placeholder="Optional" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="saveBtn" class="btn primary">Save Settings</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Test Translation</h2>
+        <div class="test-row">
+          <input type="text" id="testInput" value="سلام دنیا! این یک تست ترجمه است." />
+          <button type="button" id="testBtn" class="btn">Translate</button>
+        </div>
+        <div class="test-output" id="testOutput"></div>
+      </section>
+
+      <section class="card">
+        <h2>Disabled Sites</h2>
+        <p class="row-desc">The floating icon will not appear on these hostnames.</p>
+        <div class="test-row">
+          <input type="text" id="addSiteInput" placeholder="example.com" />
+          <button type="button" id="addSiteBtn" class="btn">Add</button>
+        </div>
+        <ul class="site-list" id="disabledSitesList"></ul>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
