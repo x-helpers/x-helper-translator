@@ -4,6 +4,8 @@
 
 **[Download the latest version](https://x-helpers.github.io/x-helper-translator/)** for Chrome and Firefox · [All releases](https://github.com/x-helpers/x-helper-translator/releases)
 
+[![Firefox Add-on](https://img.shields.io/amo/v/x-helper-translator?label=Firefox%20Add-on&logo=firefox-browser&logoColor=white&color=FF7139)](https://addons.mozilla.org/en-US/firefox/addon/x-helper-translator/)
+
 A lightweight, cross-browser extension (Google Chrome & Mozilla Firefox, Manifest V3) that shows a floating translate button inside the corner of any focused editable text field. Clicking it (or pressing `Alt+Shift+T`) translates the field's text into your target language and replaces it safely in-place, with one-click Undo.
 
 ## Features
