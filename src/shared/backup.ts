@@ -71,7 +71,7 @@ export function parseBackup(
     const sameServer =
       !baseUrlEditable ||
       resolveProviderConfig(next, id).baseUrl ===
-        resolveProviderConfig(current, id).baseUrl;
+      resolveProviderConfig(current, id).baseUrl;
     if (sameServer) next.apiKeys[id] = current.apiKeys[id];
   }
   return next;

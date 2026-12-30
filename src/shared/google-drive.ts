@@ -97,7 +97,7 @@ export class DriveStore {
   constructor(
     private readonly token: string,
     private readonly fetchFn: typeof fetch = (...args) => fetch(...args)
-  ) {}
+  ) { }
 
   private async request(url: string, init: RequestInit = {}): Promise<Response> {
     const response = await this.fetchFn(url, {

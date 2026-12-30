@@ -4,6 +4,8 @@
 
 **[Download the latest version](https://x-helpers.github.io/x-helper-translator/)** for Chrome and Firefox · [All releases](https://github.com/x-helpers/x-helper-translator/releases)
 
+[![Firefox Add-on](https://img.shields.io/amo/v/x-helper-translator?label=Firefox%20Add-on&logo=firefox-browser&logoColor=white&color=FF7139)](https://addons.mozilla.org/en-US/firefox/addon/x-helper-translator/)
+
 A lightweight, cross-browser extension (Google Chrome & Mozilla Firefox, Manifest V3) that shows a floating translate button inside the corner of any focused editable text field. Clicking it (or pressing `Alt+Shift+T`) translates the field's text into your target language and replaces it safely in-place, with one-click Undo.
 
 ## Features
@@ -45,6 +47,7 @@ npm run build
 ```
 
 Build outputs:
+
 - Chrome unpacked extension: `dist/chrome`
 - Firefox unpacked extension: `dist/firefox`
 
@@ -55,7 +58,7 @@ You can also build a single target with `npm run build:chrome` or `npm run build
 Every push to `main` runs `.github/workflows/release.yml`. It tests and builds the extension, publishes a GitHub release with the Chrome and Firefox files and a list of changes, and updates the [download page](https://x-helpers.github.io/x-helper-translator/).
 
 - **Version:** a commit that starts with `feat:` raises the middle number, `feat!:` or `fix!:` the first, anything else the last. To choose a version yourself, set a higher one in `package.json`.
-- **List of changes:** made from the commit messages. Lines that start with `- ` in a commit's body are listed instead of its title.
+- **List of changes:** made from the commit messages. Lines that start with `-` in a commit's body are listed instead of its title.
 
 Work on `dev` and merge into `main` to release.
 
@@ -74,6 +77,5 @@ Work on `dev` and merge into `main` to release.
 4. Select `dist/firefox/manifest.json`.
 
 Firefox removes temporary add-ons when it closes. A permanent install needs a file signed by Mozilla.
-
 
 <img src="assets/brand/x-helper-translator-512.png" alt="" width="112">
