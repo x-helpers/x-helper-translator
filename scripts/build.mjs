@@ -94,6 +94,10 @@ function createManifest(target) {
             ],
           },
         },
+        // Lists the extension for Firefox on Android as well
+        gecko_android: {
+          strict_min_version: "142.0",
+        },
       },
     };
   }
@@ -126,9 +130,7 @@ async function buildTarget(target) {
     sourcemap: false,
     define: {
       __BUILD_TARGET__: JSON.stringify(target),
-      __GOOGLE_CLIENT_ID__: JSON.stringify(
-        process.env.GOOGLE_CLIENT_ID ?? pkg.googleClientId ?? ""
-      ),
+      __GOOGLE_CLIENT_ID__: JSON.stringify(pkg.googleClientId),
     },
   });
 

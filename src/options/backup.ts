@@ -1,11 +1,7 @@
+import { canSignIn } from "../shared/browser-api";
 import { parseBackup, serializeSettings } from "../shared/backup";
-import {
-  BUILT_IN_CLIENT_ID,
-  DriveStore,
-  getRedirectUri,
-  getToken,
-} from "../shared/google-drive";
-import { byId, copyText, errorText, setMessage } from "./dom";
+import { DriveStore, getToken } from "../shared/google-drive";
+import { byId, errorText, setMessage } from "./dom";
 import { store } from "./store";
 
 export function initBackup(): void {
@@ -13,10 +9,10 @@ export function initBackup(): void {
   const driveSave = byId<HTMLButtonElement>("driveSave");
   const driveLoad = byId<HTMLButtonElement>("driveLoad");
   const driveMessage = byId("driveMessage");
-  const driveSetup = byId<HTMLDetailsElement>("driveSetup");
-  const clientId = byId<HTMLInputElement>("googleClientId");
   const fileInput = byId<HTMLInputElement>("importFile");
   const fileMessage = byId("fileMessage");
+
+  byId("driveCard").hidden = !canSignIn();
 
   const restore = async (json: string) => {
     // Check the file first, then merge with whatever is saved at that moment.
@@ -28,20 +24,10 @@ export function initBackup(): void {
     busy: string,
     work: (drive: DriveStore) => Promise<string>
   ) => {
-    const id = store.settings.googleClientId || BUILT_IN_CLIENT_ID;
-    if (!id) {
-      driveSetup.open = true;
-      setMessage(
-        driveMessage,
-        "Google Drive isn't connected yet. Add a Google client ID below.",
-        "error"
-      );
-      return;
-    }
     driveSave.disabled = driveLoad.disabled = true;
     setMessage(driveMessage, busy, "busy");
     try {
-      setMessage(driveMessage, await work(new DriveStore(await getToken(id))));
+      setMessage(driveMessage, await work(new DriveStore(await getToken())));
     } catch (err) {
       setMessage(driveMessage, errorText(err), "error");
     } finally {
@@ -65,15 +51,6 @@ export function initBackup(): void {
         : "";
       return `Settings${when} restored.`;
     });
-  });
-
-  clientId.addEventListener("change", () => {
-    void store.update({ googleClientId: clientId.value.trim() });
-  });
-  const redirectUri = getRedirectUri();
-  byId("redirectUri").textContent = redirectUri;
-  byId("copyRedirect").addEventListener("click", () => {
-    void copyText(redirectUri, "Address");
   });
 
   byId("exportBtn").addEventListener("click", () => {
@@ -107,9 +84,5 @@ export function initBackup(): void {
         fileInput.value = "";
       }
     })();
-  });
-
-  store.subscribe((s) => {
-    clientId.value = s.googleClientId;
   });
 }

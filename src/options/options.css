@@ -238,11 +238,6 @@ kbd { min-width: 36px; padding: 5px 10px; border: 1px solid var(--line); border-
 
 /* Backup */
 .with-icon { display: flex; align-items: center; gap: 8px; }
-details summary { font-size: 13px; font-weight: 600; cursor: pointer; }
-details[open] { display: flex; flex-direction: column; gap: 12px; }
-.steps { margin: 10px 0 14px; padding-left: 20px; font-size: 13px; }
-.steps li { margin-bottom: 6px; }
-.copy-line { display: flex; align-items: center; gap: 8px; }
 @media (prefers-color-scheme: dark) { .mono { filter: invert(1); } }
 
 /* Donate */
@@ -286,5 +281,15 @@ details[open] { display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 480px) {
   .choice-grid { grid-template-columns: 1fr; }
   .crypto-card { flex-direction: column; align-items: flex-start; }
+}
+.touch-only { display: none; }
+@media (pointer: coarse), (hover: none) {
+  .touch-only { display: block; }
+  /* 16px stops phones from zooming in when a field gets the focus */
+  select, textarea, input[type="text"], input[type="url"], input[type="password"] { font-size: 16px; }
+  .btn, .tabs button { min-height: 44px; }
+  .link-btn { min-height: 40px; padding: 8px; }
+  .position-picker { width: 270px; height: 156px; }
+  .position-cell::after { width: 20px; height: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

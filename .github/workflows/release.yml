@@ -52,7 +52,6 @@ jobs:
         if: steps.info.outputs.is_new == 'true'
         env:
           EXTENSION_VERSION: ${{ steps.info.outputs.version }}
-          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
         run: |
           npm run build
           npm run build -- --target=chrome-store

@@ -195,6 +195,19 @@ const SHADOW_STYLES = `
   transform: translateY(0);
 }
 
+/* Fingers need more room than a mouse pointer */
+@media (pointer: coarse), (hover: none) {
+  .xlt-wrap { gap: 14px; }
+  .xlt-btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .xlt-btn.style-dot { width: 13px; height: 13px; border-width: 2px; }
+  .xlt-btn.style-xt { width: 34px; height: 27px; border-radius: 9px; font-size: 15px; }
+  .xlt-btn.style-addon { width: 28px; height: 28px; }
+  .xlt-btn.xlt-translate::before { inset: -11px; }
+  .xlt-btn.xlt-undo { width: 32px; height: 32px; border-radius: 9px; }
+  .xlt-btn.xlt-undo svg { width: 18px; height: 18px; }
+  .xlt-tooltip { font-size: 14px; }
+}
+
 @keyframes xlt-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.55; transform: scale(0.82); }

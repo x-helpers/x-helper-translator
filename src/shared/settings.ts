@@ -42,7 +42,6 @@ export interface ExtensionSettings extends AppearanceSettings {
   disabledSites: string[];
   enableShortcut: boolean;
   shortcut: string;
-  googleClientId: string;
 }
 
 export const SETTINGS_STORAGE_KEY = "xLiveTranslatorSettings";
@@ -64,7 +63,6 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   iconPlacement: "inside",
   iconX: "auto",
   iconY: "top",
-  googleClientId: "",
 };
 
 type Raw = Record<string, unknown>;
@@ -205,7 +203,6 @@ export function normalizeSettings(input: unknown): ExtensionSettings {
     iconPlacement,
     iconX,
     iconY,
-    googleClientId: str(raw.googleClientId),
   };
 }
 

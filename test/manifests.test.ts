@@ -46,6 +46,15 @@ describe("built extension manifests and artifacts", () => {
     }
   });
 
+  it("builds the Google client ID into both browsers", () => {
+    const { googleClientId } = readJson(path.join(rootDir, "package.json"));
+    expect(googleClientId).toMatch(/\.apps\.googleusercontent\.com$/);
+    for (const target of ["chrome", "firefox"]) {
+      const file = path.join(rootDir, "dist", target, "options/options.js");
+      expect(fs.readFileSync(file, "utf8")).toContain(googleClientId);
+    }
+  });
+
   it("validates dist/firefox/manifest.json and referenced assets", () => {
     const firefoxDir = path.join(rootDir, "dist/firefox");
     const manifestPath = path.join(firefoxDir, "manifest.json");
@@ -68,6 +77,7 @@ describe("built extension manifests and artifacts", () => {
           ],
         },
       },
+      gecko_android: { strict_min_version: "142.0" },
     });
 
     for (const rel of [

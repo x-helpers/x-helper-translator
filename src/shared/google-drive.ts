@@ -1,8 +1,8 @@
 import { getAuthRedirectUrl, launchWebAuthFlow } from "./browser-api";
 
-/** OAuth client IDs are public identifiers, not secrets. Set at build time. */
+/** A public identifier, not a secret. Set in package.json. */
 declare const __GOOGLE_CLIENT_ID__: string;
-export const BUILT_IN_CLIENT_ID: string =
+const CLIENT_ID: string =
   typeof __GOOGLE_CLIENT_ID__ === "string" ? __GOOGLE_CLIENT_ID__ : "";
 
 /** Only files this extension created are visible to it. */
@@ -75,19 +75,18 @@ export function readToken(
   return { token, expiresIn: Number(params.get("expires_in")) || 0 };
 }
 
-let cached: { clientId: string; token: string; until: number } | null = null;
+let cached: { token: string; until: number } | null = null;
 
-export async function getToken(clientId: string): Promise<string> {
-  if (cached && cached.clientId === clientId && cached.until > Date.now()) {
+export async function getToken(): Promise<string> {
+  if (cached && cached.until > Date.now()) {
     return cached.token;
   }
   const state = crypto.randomUUID();
   const redirected = await launchWebAuthFlow(
-    buildAuthUrl(clientId, getRedirectUri(), state)
+    buildAuthUrl(CLIENT_ID, getRedirectUri(), state)
   );
   const { token, expiresIn } = readToken(redirected, state);
   cached = {
-    clientId,
     token,
     until: Date.now() + Math.max(0, expiresIn - 60) * 1000,
   };

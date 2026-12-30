@@ -23,11 +23,15 @@ API keys are kept in this browser only (`storage.local`) and are never synced.
 
 ## Google Drive setup
 
-Drive backup needs a Google OAuth client ID (a public identifier, not a secret):
+Users have nothing to set up: they press **Save to Drive** and sign in. The Google OAuth client ID (a public identifier, not a secret) is `googleClientId` in `package.json`.
 
-1. In Google Cloud, turn on the Google Drive API and create an OAuth client of type **Web application**.
-2. Add the redirect address shown under **Options > Backup & sync > Google connection setup**. Chrome and Firefox each have their own address; add both. The addresses are the same on every computer.
-3. Paste the client ID on that page, or build it in for all users: set `googleClientId` in `package.json`, or the `GOOGLE_CLIENT_ID` environment variable, before `npm run build`.
+The client is of type **Web application**, and its "Authorized redirect URIs" in Google Cloud must list every build:
+
+- Chrome, download page: `https://mlonbdnegjjfhfdhjlmhbbdhldcaabdk.chromiumapp.org/`
+- Chrome Web Store: `https://<store extension ID>.chromiumapp.org/`
+- Firefox: `http://127.0.0.1/mozoauth2/1a5464f2df223cc12a806a523d8dcf553ad773e1`
+
+A fork needs its own client ID and addresses.
 
 The extension asks only for the `drive.file` permission, so it can see just the files it created.
 

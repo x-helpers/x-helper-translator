@@ -235,3 +235,37 @@ kbd {
 .switch input:checked + .slider::before {
   transform: translateX(16px);
 }
+
+/* Firefox for Android shows the popup as a full page */
+@media (pointer: coarse), (hover: none) {
+  body {
+    width: auto;
+    min-width: 300px;
+    font-size: 15px;
+  }
+
+  select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .footer-right {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .link-btn {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+
+  .checkbox-inline {
+    min-height: 40px;
+    font-size: 14px;
+  }
+}

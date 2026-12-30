@@ -218,6 +218,11 @@ export function getExtensionVersion(): string {
   return getApi().runtime?.getManifest?.().version ?? "";
 }
 
+/** Firefox for Android has no sign-in window for extensions. */
+export function canSignIn(): boolean {
+  return typeof getApi().identity?.launchWebAuthFlow === "function";
+}
+
 export function getAuthRedirectUrl(): string {
   return getApi().identity?.getRedirectURL?.() ?? "";
 }
